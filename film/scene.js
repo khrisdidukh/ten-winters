@@ -103,5 +103,5 @@ window.film=(shot,t)=>{if(F.inside)F.inside(0);if(shot<='B')sunAt(DAWN);SHOT[sho
 // the game lights every room with its own note; in the film the walls stay still
 Object.defineProperty(Mt.uGlow,'value',{get:()=>0,set:()=>{}});
 window.look=(p,l,f)=>{CAM={p,l,fov:f};S.r.shadowMap.needsUpdate=true;G.api.step(.0001)};
-window.F={geom,loft,mesh,grp,cloth,rng,lerp,cl,sm,mat,gy,YB,SC,root,pose,mists,hand,SHOT,TAU,setCam:c=>{CAM=c},cam:()=>CAM,sunAt};
+window.F={geom,loft,mesh,grp,cloth,rng,lerp,cl,sm,mat,gy,YB,SC,root,pose,mists,hand,SHOT,TAU,DAWN,setCam:c=>{CAM=c},cam:()=>CAM,sunAt};
 })();

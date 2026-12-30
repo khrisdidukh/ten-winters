@@ -1,0 +1,3 @@
+import {open} from './host.mjs';import {execSync} from 'node:child_process';// node still2.mjs out width N port shot:t...
+const [,,out,w,N,port,...L]=process.argv,W=+w,H=Math.round(W*804/1920/2)*2;const {p,close}=await open(W,H,+port);let i=0;for(const q of L){const [s,t]=q.split(':');const a=Date.now();await p.evaluate(([s,t,N])=>cine(s,t,N),[s,+t,+N]);await p.screenshot({path:`/tmp/st_${port}_${String(i).padStart(3,'0')}.png`});i++;if(i<4)console.log(q,Date.now()-a)}await close();
+const cols=+process.env.COLS||(L.length>4?3:2);execSync(`ffmpeg -v error -y -i /tmp/st_${port}_%03d.png -vf "tile=${cols}x${Math.ceil(i/cols)}" -frames:v 1 ${out}.png; rm /tmp/st_${port}_*`)

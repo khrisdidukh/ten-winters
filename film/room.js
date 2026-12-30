@@ -52,10 +52,10 @@ const candle=(p,x,y,z)=>{const g=grp(p,x,y,z);mesh([[new Le(.055,.065,.018,10).t
 const CX=1.02,CZ=1.95,CA=Math.PI+.34,cc=Math.cos(CA),cs_=-Math.sin(CA);const chair=grp(R,CX,0,CZ);chair.rotation.y=CA;const chairM=grp(chair);mesh([[bx(.62,.07,.62,0,.44,0),'#5d4028'],[bx(.08,1.35,.64,-.31,.72,0),'#5d4028'],[bx(.10,.10,.70,-.31,1.42,0),'#6d4c30'],...[-1,1].flatMap(s=>[[bx(.06,.44,.06,.27,.22,s*.28),'#4e3521'],[bx(.06,.44,.06,-.29,.22,s*.28),'#4e3521'],[bx(.60,.05,.07,0,.72,s*.31),'#6d4c30'],[bx(.05,.28,.05,.25,.58,s*.31),'#4e3521']]),[loft([[-.27,1.30,.02,.22],[-.25,.9,.03,.27],[-.22,.52,.04,.29],[.1,.50,.03,.30],[.30,.47,.03,.27],[.33,.25,.015,.2]],9),'#8d7a5f']],chairM);
 F.R={base,logs,fl,table,cd,chair,chairM,tree,back,WX,WB,WT,WW,W,D,FX,bx,STN};
 // ---- people of the first life ----
-const TUN={skin:'#d9a57c',top:'#49604f',top2:'#3a4d40',leg:'#4a3b2c',shoe:'#3b2a1c',coat:'#3f5446',style:'short',brow:'#2e211a'};
-const kn=[person({...TUN,hair:'#2f231b',hair2:'#2f231b'}),person({...TUN,hair:'#4a3a2e',hair2:'#4a3a2e',beard:.6,top:'#7a5a34',top2:'#5f4528',coat:'#6d5030'}),person({...TUN,hair:'#a39b8c',hair2:'#a39b8c',brow:'#8b8478',beard:.9,top:'#54483a',top2:'#40372c',coat:'#4a4034'}),person({...TUN,hair:'#e8e3d6',hair2:'#ece8dc',brow:'#d6d0c2',beard:1.15,top:'#5b5347',top2:'#443e35',coat:'#4f483d',skin:'#d2a182'})];kn.forEach(k=>{R.add(k.g);k.g.visible=false});F.kn=kn;
+const TUN={skin:'#d9a57c',top:'#49604f',top2:'#3a4d40',leg:'#4a3b2c',shoe:'#3b2a1c',coat:'#3f5446',cape:'#35483c',style:'bob',brow:'#2e211a'};
+const kn=[person({...TUN,hair:'#3a2a1f',hair2:'#4a3627',hair3:'#30231a'}),person({...TUN,hair:'#4a3a2e',hair2:'#5a4738',beard:.6,cape:'#5a4226',top:'#7a5a34',top2:'#5f4528',coat:'#6d5030'}),person({...TUN,hair:'#a39b8c',hair2:'#b3ab9b',hair3:'#8f8778',cape:'#3f372c',brow:'#8b8478',beard:.9,top:'#54483a',top2:'#40372c',coat:'#4a4034'}),person({...TUN,hair:'#e8e3d6',hair2:'#f1ede2',hair3:'#d3ccbc',cape:'#443d33',brow:'#d6d0c2',beard:1.15,top:'#5b5347',top2:'#443e35',coat:'#4f483d',skin:'#d2a182'})];kn.forEach(k=>{R.add(k.g);k.g.visible=false});F.kn=kn;
 const blanket=cloth(6,5,'#7c4f2e',R,'#8a5b36');
-const keyT=key(R,2.1);F.keyR=keyT;
+F.blanket=blanket;const keyT=key(R,2.1);F.keyR=keyT;
 const place=(p,x,z,ry)=>{p.g.visible=true;p.g.position.set(x,0,z);p.g.rotation.y=ry};F.place=place;
 const LIGHT={amb:.62,night:.4,expo:1.0,sky:'#b9b49a',gnd:'#4a3a28',top:'#5f8f8c',hor:'#f3cf94',glow:'#ffe2a0'};
 F.roomLight=(az,el,col,si,amb,fire,t,fp)=>{F.sunAt({...LIGHT,sun:[az,el,col,si],amb},[O,1.2,3],[6.2,5.4],26);const w=S.warm[0];w.color.set('#ff9a48');w.position.set(...(fp||[O+FX-.1,.75,1.0]));w.distance=9;w.decay=1.3;F._warm=fire*(1+.10*Math.sin(t*11)+.07*Math.sin(t*17.3+1));w.intensity=F._warm;S.warm[1].intensity=0};

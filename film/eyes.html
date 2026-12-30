@@ -2,7 +2,7 @@
 const W=1920,H=804,c=document.getElementById('c'),X=c.getContext('2d'),TAU=Math.PI*2;
 const rng=a=>()=>{a=(a+0x6d2b79f5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296};
 const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},lerp=(a,b,k)=>a+(b-a)*k;
-const EL=[610,418],ER=[1310,418],EW=172; // eye centres stay locked in all three lives
+let GZ=[0,0],PUP=1;const EL=[610,418],ER=[1310,418],EW=172; // eye centres stay locked in all three lives
 let IRIS={dark:'#3d4331',mid:'#7f8462',light:'#b4b88f',ring:'#20251d',warm:'#a08850'};
 const lg=(x0,y0,x1,y1,...s)=>{const g=X.createLinearGradient(x0,y0,x1,y1);s.forEach(([k,c])=>g.addColorStop(k,c));return g},rg=(x,y,r0,r1,...s)=>{const g=X.createRadialGradient(x,y,r0,x,y,r1);s.forEach(([k,c])=>g.addColorStop(k,c));return g};
 const poly=(p,f)=>{X.beginPath();p.forEach((q,i)=>i?X.lineTo(...q):X.moveTo(...q));X.closePath();X.fillStyle=f;X.fill()};
@@ -17,10 +17,10 @@ function lids(cx,cy,s,o,wide=1){const w=EW*wide,inx=cx-s*w*.98,outx=cx+s*w,iy=cy
 function iris(ix,iy,r,cat){X.save();X.beginPath();X.arc(ix,iy,r,0,TAU);X.clip();X.fillStyle=rg(ix,iy+r*.25,r*.1,r*1.02,[0,IRIS.light],[.42,IRIS.mid],[.8,IRIS.dark],[1,IRIS.ring]);X.fillRect(ix-r,iy-r,2*r,2*r);
  const R=rng(11);for(let i=0;i<150;i++){const a=i/150*TAU+R()*.05,r0=r*(.36+.10*R()),r1=r*(.62+.34*R());X.strokeStyle=[IRIS.light,IRIS.mid,IRIS.dark,IRIS.light][i%4]+(i%3?'88':'55');X.lineWidth=1+2.4*R();X.beginPath();X.moveTo(ix+Math.cos(a)*r0,iy+Math.sin(a)*r0);X.lineTo(ix+Math.cos(a+.05*(R()-.5))*r1,iy+Math.sin(a)*r1);X.stroke()}
  for(let i=0;i<34;i++){const a=i/34*TAU+R()*.1;X.strokeStyle=IRIS.warm+'99';X.lineWidth=2.5;X.beginPath();X.moveTo(ix+Math.cos(a)*r*.36,iy+Math.sin(a)*r*.36);X.lineTo(ix+Math.cos(a)*r*(.46+.12*R()),iy+Math.sin(a)*r*(.46+.12*R()));X.stroke()}
- X.fillStyle='#0a0f10';X.beginPath();X.arc(ix,iy,r*.37,0,TAU);X.fill();X.fillStyle=lg(0,iy-r,0,iy+r*.2,[0,'#050a0bd0'],[1,'#050a0b00']);X.fillRect(ix-r,iy-r,2*r,1.3*r);X.restore();
+ X.fillStyle='#0a0f10';X.beginPath();X.arc(ix,iy,r*.37*PUP,0,TAU);X.fill();X.fillStyle=lg(0,iy-r,0,iy+r*.2,[0,'#050a0bd0'],[1,'#050a0b00']);X.fillRect(ix-r,iy-r,2*r,1.3*r);X.restore();
  X.strokeStyle='#0c1719aa';X.lineWidth=5;X.beginPath();X.arc(ix,iy,r-1,0,TAU);X.stroke();
  // catchlight: a window of light with the castle standing in it
- X.save();X.beginPath();X.arc(ix,iy,r*.97,0,TAU);X.clip();const k=r/84,x=ix-30*k,y=iy-34*k;X.translate(x,y);X.scale(k,k);
+ X.save();X.beginPath();X.arc(ix,iy,r*.97,0,TAU);X.clip();const k=r/84,x=ix-(30+GZ[0]*.85)*k,y=iy-(34+GZ[1]*.85)*k;X.translate(x,y);X.scale(k,k);
  if(cat==='castle'){X.fillStyle='#fff3d0ee';X.beginPath();X.ellipse(0,0,31,25,-.12,0,TAU);X.fill();X.fillStyle='#3c4a44';const q=[[-25,20],[-25,4],[-20,4],[-20,-6],[-17,-14],[-14,-6],[-14,4],[-8,4],[-8,-4],[0,-4],[0,3],[5,-9],[10,3],[14,3],[14,-9],[17,-17],[20,-9],[20,4],[25,6],[25,20]];X.beginPath();q.forEach((p,i)=>i?X.lineTo(...p):X.moveTo(...p));X.save();X.clip();X.beginPath();X.ellipse(0,0,31,25,-.12,0,TAU);X.fill();X.restore()}
  else if(cat==='candle'){X.fillStyle='#ffd27acc';X.beginPath();X.moveTo(0,-26);X.quadraticCurveTo(13,-2,0,12);X.quadraticCurveTo(-13,-2,0,-26);X.fill();X.fillStyle='#fff3cf';X.beginPath();X.ellipse(0,2,4,9,0,0,TAU);X.fill()}
  else{X.fillStyle='#fff6e0ee';X.beginPath();X.ellipse(0,0,17,17,0,0,TAU);X.fill();X.fillStyle='#5b9aa0';X.beginPath();X.arc(0,0,15,0,TAU);X.fill();X.fillStyle='#e9e4c8';X.beginPath();X.ellipse(-4,-4,7,4,.5,0,TAU);X.ellipse(5,5,5,3,-.4,0,TAU);X.fill()}
@@ -29,7 +29,7 @@ function eye([cx,cy],s,o,gx,gy,st){const L=lids(cx,cy,s,o);
  // socket shade
  X.fillStyle=rg(cx,cy-20,40,300,[0,st.shade+'aa'],[1,st.shade+'00']);X.fillRect(cx-320,cy-300,640,560);
  if(o>.03){X.save();X.beginPath();L.top();L.bot();X.closePath();X.fillStyle=lg(0,cy-90,0,cy+60,[0,st.w0],[.5,st.w1],[1,st.w0]);X.fill();X.clip();
-  X.fillStyle='#b5776144';X.beginPath();X.ellipse(L.inx+s*14,L.iy-3,26,17,0,0,TAU);X.fill();iris(cx+gx+s*2,cy-14+gy,84,st.cat);
+  X.fillStyle='#b5776144';X.beginPath();X.ellipse(L.inx+s*14,L.iy-3,26,17,0,0,TAU);X.fill();iris(cx+gx+GZ[0]+s*2,cy-14+gy+GZ[1],84,st.cat);
   X.fillStyle=lg(0,cy-96,0,cy-8,[0,'#0b0d0ccc'],[1,'#0b0d0c00']);X.fillRect(cx-240,cy-140,480,150);X.restore();
   X.strokeStyle=st.rim;X.lineWidth=5;X.beginPath();X.moveTo(L.outx,L.oy);L.bot();X.stroke()}
  // lid skin over the closed part and crease
@@ -73,7 +73,25 @@ function astro(o,t){skin('#33454a','#d8c7a8',7,.7);const st={shade:'#1c2a2e',w0:
  const ex=1560+t*7,ey=150;X.globalAlpha=.9;X.fillStyle=rg(ex-20,ey-22,8,86,[0,'#cfeadf'],[.55,'#5b9aa0'],[1,'#12303a']);X.beginPath();X.arc(ex,ey,72,0,TAU);X.fill();X.save();X.clip();X.fillStyle='#dfe3b888';for(const[a,b,c2,d,r]of[[-22,-20,30,16,.4],[20,14,26,13,-.5],[-30,30,20,9,.2],[24,-36,20,8,.1]]){X.beginPath();X.ellipse(ex+a,ey+b,c2,d,r,0,TAU);X.fill()}X.fillStyle=lg(ex-50,0,ex+80,0,[0,'#04101400'],[1,'#041014']);X.globalCompositeOperation='source-over';X.fillRect(ex-80,ey-80,170,170);X.restore();X.globalAlpha=1;X.globalCompositeOperation='source-over';
  // helmet ring
  X.save();X.shadowColor='#000d';X.shadowBlur=60;X.beginPath();X.rect(-100,-100,W+200,H+200);X.ellipse(960,410,985,492,0,0,TAU,true);X.fillStyle='#d9d6c6';X.fill('evenodd');X.restore();X.save();X.beginPath();X.rect(-100,-100,W+200,H+200);X.ellipse(960,410,985,492,0,0,TAU,true);X.clip('evenodd');facets(-20,-20,W+20,H+20,14,8,12,(x,y,r)=>mix('#77786c','#f1ecd8',.75-.45*(y/H)+(r-.5)*.12+(x<960?.12:0)));X.restore();X.lineWidth=12;X.strokeStyle='#d9a441';X.beginPath();X.ellipse(960,410,985,492,0,0,TAU);X.stroke()}
-const bl=(t,c)=>sm(0,.11,Math.abs(t-c)),op=t=>sm(.30,1.0,t);
-const S={E1:[t=>knight(bl(t,1.55),t*.4),2.5],E2:[t=>old(lerp(.80,.70,sm(0,3,t))*bl(t,.62)*(1-sm(3.55,4.65,t)),t),5.2],E3:[t=>woman(op(t)*bl(t,2.1),t),2.9],E4:[t=>astro(op(t),t*.35),2.9],E5:[t=>astro(bl(t,.7)*lerp(1,.9,sm(2,4,t)),1+t*.62),4.6]};
-window.film=(n,t)=>{const[f,D]=S[n];X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.globalCompositeOperation='source-over';X.fillStyle='#000';X.fillRect(0,0,W,H);const z=1.035+.035*t/D;X.translate(960,410);X.scale(z,z);X.translate(-960,-410);f(t);
- X.setTransform(1,0,0,1,0,0);X.globalCompositeOperation='overlay';X.globalAlpha=.42;X.drawImage(grain,0,0);X.globalCompositeOperation='multiply';X.globalAlpha=1;X.fillStyle=rg(960,402,420,1130,[0,'#ffffff'],[1,'#6a6455']);X.fillRect(0,0,W,H);X.globalCompositeOperation='source-over'};</script>
+const nz=(t,s,f=1)=>.55*Math.sin(t*1.13*f+s)+.30*Math.sin(t*2.17*f+s*2.3)+.15*Math.sin(t*4.1*f+s*4.7);
+// a lid falls fast and rises slowly
+const bl=(t,c)=>t<c?1-sm(c-.11,c-.005,t):Math.pow(sm(c+.035,c+.34,t),.8),op=t=>.24*sm(.16,.42,t)-.17*sm(.46,.62,t)+.93*sm(.70,1.36,t);
+const cl=x=>Math.max(0,Math.min(1,x));
+// saccades: the eye jumps, then holds still and trembles a little
+const sac=L=>t=>{let x=L[0][1],y=L[0][2];for(const[a,b,c]of L){const k=sm(a,a+.055,t);x+=(b-x)*k;y+=(c-y)*k}return[x+.8*nz(t,2,6),y+.6*nz(t,5,7)]};
+const S={E1:[t=>knight(bl(t,1.55),t*.4),2.5,sac([[0,-6,2],[.55,3,-3],[1.02,-2,-5],[1.62,4,-4]]),t=>1.06-.10*sm(.4,1.2,t),[1553,.0]],
+E2:[t=>old(lerp(.82,.68,sm(0,3,t))*bl(t,.62)*(1-sm(3.45,4.75,t)),t),5.2,sac([[0,8,4],[.62,0,2],[1.7,-5,1],[2.8,-2,5]]),t=>1.18],
+E3:[t=>woman(op(t)*bl(t,2.12),t),2.9,sac([[0,0,8],[1.05,-10,4],[1.45,6,-2],[2.15,0,-6]]),t=>1.26-.34*sm(.75,1.7,t)],
+E4:[t=>astro(op(t),t*.35),2.9,sac([[0,0,8],[1.2,9,2],[1.75,-6,-3],[2.4,0,-6]]),t=>1.26-.30*sm(.75,1.7,t)],
+E5:[t=>astro(bl(t,.7)*lerp(1,.88,sm(2,4,t)),1+t*.62),4.6,sac([[0,0,-4],[.72,-7,0],[1.9,5,2],[3.3,2,-3]]),t=>.96+.10*sm(1,4,t)]};
+const mk=()=>{const q=document.createElement('canvas');q.width=W;q.height=H;return q},TMP=mk(),ACC=mk(),FAR=mk(),tc=TMP.getContext('2d'),ac=ACC.getContext('2d'),fc=FAR.getContext('2d');
+const draw=(n,t)=>{const[f,D,gz,pu]=S[n];X.filter='none';X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.globalCompositeOperation='source-over';X.fillStyle='#000';X.fillRect(0,0,W,H);GZ=gz(t);PUP=pu(t)+.012*nz(t,3,3);
+ const e=t/D,z=1.05+.05*e*e*(3-2*e);X.translate(960+5*nz(t,1,1.2),408+4.5*nz(t,4,1.35));X.rotate(.0028*nz(t,7,1.1));X.scale(z,z);X.translate(-960,-410);f(t)};
+window.film=(n,t)=>{const N=3;for(let i=0;i<N;i++){draw(n,Math.max(0,t+.022*((i+.5)/N-.5)));ac.globalAlpha=1/(i+1);ac.drawImage(X.canvas,0,0)}
+ X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.globalCompositeOperation='source-over';
+ // a macro lens: only the plane of the eyes is sharp; when they wake, the world comes into focus
+ const wake=(n==='E3'||n==='E4')?9*(1-sm(.75,1.65,t)):n==='E2'?7*sm(3.7,5.0,t):0;X.filter=wake>.2?`blur(${wake.toFixed(2)}px)`:'none';X.drawImage(ACC,0,0);X.filter='none';
+ fc.globalCompositeOperation='source-over';fc.clearRect(0,0,W,H);fc.filter='blur(11px)';fc.drawImage(ACC,-24,-10,W+48,H+20);fc.filter='none';fc.globalCompositeOperation='destination-in';fc.save();fc.translate(960,425);fc.scale(1,n==='E1'?.36:.46);const g=fc.createRadialGradient(0,0,560,0,0,1020);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,1)');fc.fillStyle=g;fc.fillRect(-1200,-1600,2400,3200);fc.restore();X.drawImage(FAR,0,0);
+ // light that moves: leaves in the sun, the lamps of the pad
+ if(n==='E3'){X.globalCompositeOperation='soft-light';for(let i=0;i<5;i++){const x=300+i*380+60*nz(t,i,1.3),y=250+130*Math.sin(i*2.3)+40*nz(t,i+4,1.1);X.globalAlpha=.55;X.fillStyle=rg(x,y,10,300,[0,i%2?'#fff1c8':'#2a1c12'],[1,'rgba(128,128,128,0)']);X.fillRect(0,0,W,H)}X.globalAlpha=1}
+ X.globalCompositeOperation='overlay';X.globalAlpha=.34;X.drawImage(grain,0,0);X.globalCompositeOperation='multiply';X.globalAlpha=1;X.fillStyle=rg(960,402,420,1130,[0,'#ffffff'],[1,'#5c5648']);X.fillRect(0,0,W,H);X.globalCompositeOperation='source-over'};</script>
