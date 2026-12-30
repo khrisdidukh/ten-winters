@@ -64,17 +64,17 @@ function pose(s,f=1.75){const p=s*f,q=TAU*p;let low=9;legs.forEach((g,i)=>{const
 const SC=.30,YB=-2.86,gy=(x,z)=>YB+.10*Math.sin(x*.33+z*.21)+.07*Math.sin(x*.71-z*.4+1.7)+.035*Math.sin(x*1.9+z*1.3)-sm(26,20,z)*.55+sm(30,36,z)*.10;
 {const nx=150,nz=52,x0=-30,x1=34,z0=19,z1=40,V=(i,k)=>{const x=lerp(x0,x1,i/nx),z=lerp(z0,z1,k/nz);return[x,gy(x,z),z]},A={};const R=rng(5),C=['#6f7a45','#7b8449','#667040','#8a8c4d','#5d693d'];
  for(let i=0;i<nx;i++)for(let k=0;k<nz;k++){const c=C[Math.floor((Math.sin(i*.37)+Math.sin(k*.6+i*.13)+2)*.9+R()*1.4)%5];(A[c]=A[c]||[]).push(...V(i,k),...V(i,k+1),...V(i+1,k+1),...V(i,k),...V(i+1,k+1),...V(i+1,k))}
- const m=new He(S.geo(Object.entries(A).map(([c,p])=>[geom(p),c])),mat);m.receiveShadow=true;S.scene.add(m);
+ const m=new He(S.geo(Object.entries(A).map(([c,p])=>[geom(p),c])),mat);m.receiveShadow=true;S.scene.add(m);window.WILD=[];window.GROUND=m;
  // grass and flowers: merged blades that sway in the wind
  const sway=S.sway(.10,0,'SNOWY');sway.side=un;const B={};const put=(c,p)=>(B[c]=B[c]||[]).push(...p);
  for(let i=0;i<42000;i++){const z=lerp(22.5,36,Math.pow(R(),.8)),x=lerp(-24,28,R());if(Math.abs(z-27.2)<.32&&R()<.8)continue;if(z>29.6&&Math.abs(x-.9)<1.5)continue;const h=(.045+.075*R())*(z>29?1.3:1),a=(R()-.5)*1.6,w=.009,y=gy(x,z)-.01,dx=Math.cos(a)*w,dz=Math.sin(a)*w,lx=(R()-.3)*h*.7;put(['#8b9450','#a3a058','#76834a','#bba963','#949c57'][i%5],[x-dx,y,z-dz,x+dx,y,z+dz,x+lx,y+h,z+(R()-.5)*h*.5])}
  for(let i=0;i<900;i++){const z=lerp(24,35,R()),x=lerp(-24,28,R()),y=gy(x,z)+.08+.05*R(),s=.012+.008*R();put(['#ecd9a0','#e0b04a','#efe6cf'][i%3],[x-s,y,z,x+s,y,z,x,y+s*2,z, x-s,y,z,x,y-s*1.6,z,x+s,y,z])}
- for(const[c,p]of Object.entries(B)){const g=S.geo([[geom(p),c]]);const n=g.attributes.normal.array;for(let i=0;i<n.length;i+=3){n[i]=0;n[i+1]=1;n[i+2]=.15}const q=new He(g,sway);q.frustumCulled=false;q.receiveShadow=true;S.scene.add(q)}
+ for(const[c,p]of Object.entries(B)){const g=S.geo([[geom(p),c]]);const n=g.attributes.normal.array;for(let i=0;i<n.length;i+=3){n[i]=0;n[i+1]=1;n[i+2]=.15}const q=new He(g,sway);q.frustumCulled=false;q.receiveShadow=true;S.scene.add(q);WILD.push(q)}
  // a few posts and stones for depth
  const P=[];for(let i=0;i<22;i++){const x=-22+i*2.3,z=29.3+.25*Math.sin(i*2.1),y=gy(x,z);if(x>-.8&&x<3)continue;P.push([new Le(.022,.028,.42,6).rotateZ((R()-.5)*.2).translate(x,y+.17,z),'#5b4630'])}
  for(let i=0;i<60;i++){const x=lerp(-24,28,R()),z=lerp(23,34,R());if(Math.abs(z-27.2)<.5)continue;P.push([new rn(.04+.08*R(),0).scale(1.3,.7,1).translate(x,gy(x,z)+.01,z),'#9b957f'])}
  for(const[x,z]of[[.42,12.2],[-.77,15.3]])P.push([new Le(.05,.075,1.5,8).translate(x,-2.05,z),'#7a5a40']);
- mesh(P,S.scene)}
+ WILD.push(mesh(P,S.scene))}
 // ---------------- mist ----------------
 const mists=[];for(const[z,y,h,w,al,sp]of[[21.5,-2.55,1.5,90,.75,.10],[17,-2.3,2.3,90,.75,.07],[11,-2.0,2.6,90,.62,-.06],[2,-1.6,3.2,110,.6,.05],[-9,-1.0,4.2,130,.6,.04],[24.2,-2.72,1.0,70,.85,.16],[19,-2.6,1.4,90,.8,.12]]){
  const m=new He(geom([-w/2,-h*1.2,0,w/2,-h*1.2,0,w/2,h/2,0,-w/2,-h*1.2,0,w/2,h/2,0,-w/2,h/2,0]),new Vt({transparent:true,depthWrite:false,side:un,uniforms:{t:{value:0},al:{value:al},c:{value:Bo('#f3dfb6')},wh:{value:new j(w,h,z)}},vertexShader:'varying vec2 q;uniform vec3 wh;void main(){q=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -90,14 +90,18 @@ const mists=[];for(const[z,y,h,w,al,sp]of[[21.5,-2.55,1.5,90,.75,.10],[17,-2.3,2
 // ---------------- light ----------------
 S.mood({top:'#5f8f8c',hor:'#f3cf94',glow:'#ffe2a0',sun:[-68,13,'#ffcf8c',7.2],sky:'#a9bfb4',gnd:'#6b6246',amb:1.75,night:.35,expo:1.0},1);
 const sc=S.sun.shadow.camera;S.apply=()=>{};sc.left=-21;sc.right=21;sc.top=17;sc.bottom=-17;sc.near=1;sc.far=110;sc.updateProjectionMatrix();S.sun.shadow.mapSize.set(4096,4096);
-const d=S.sun.position.clone().normalize();S.sun.target.position.set(2,-1,14);S.sun.position.set(2+d.x*52,-1+d.y*52,14+d.z*52);S.sun.target.updateMatrixWorld();
+const setMood=S.mood.bind(S),realApply=Object.getPrototypeOf(S).apply;
+// sun direction in degrees, centre of the shadowed area and its size
+function sunAt(m,c=[2,-1,14],r=[21,17],dist=52){S.apply=realApply;S.m=null;setMood(m,1);S.apply=()=>{};const d=S.sun.position.clone().normalize();S.sun.target.position.set(...c);S.sun.position.set(c[0]+d.x*dist,c[1]+d.y*dist,c[2]+d.z*dist);S.sun.target.updateMatrixWorld();sc.left=-r[0];sc.right=r[0];sc.top=r[1];sc.bottom=-r[1];sc.near=1;sc.far=dist*2+6;sc.updateProjectionMatrix()}
+const DAWN={top:'#5f8f8c',hor:'#f3cf94',glow:'#ffe2a0',sun:[-68,13,'#ffcf8c',7.2],sky:'#a9bfb4',gnd:'#6b6246',amb:1.75,night:.35,expo:1.0};sunAt(DAWN);
 let CAM={p:[0,0,30],l:[0,0,0],fov:27,roll:0};S.place=()=>{const c=S.cam;c.clearViewOffset();c.fov=CAM.fov;c.near=.05;c.far=300;c.updateProjectionMatrix();c.position.set(...CAM.p);c.lookAt(...CAM.l);CAM.roll&&c.rotateZ(CAM.roll);c.updateMatrixWorld();S.sky.position.copy(c.position);S.scene.fog.near=CAM.fn||24;S.scene.fog.far=CAM.ff||95};
 S.wind=.55;S.table.visible=false;if(S.land.water)S.land.water.mesh.visible=false;const hand=(t,a)=>[a*(Math.sin(t*1.7)+.5*Math.sin(t*3.9+1)),a*(Math.sin(t*2.3+2)+.5*Math.sin(t*4.7))];
 const SHOT={
  A(t){const s=t*.92,x=-6.6+s*2.05,z=27.2;root.position.set(x,gy(x,z),z);root.rotation.y=0;root.scale.setScalar(SC);pose(s);const k=sm(0,6,t),h=hand(t,.004),cx=lerp(-3.6,3.2,t/5.8);CAM={p:[cx+h[0],-2.02+.10*k+h[1],34.6],l:[cx*.72+.55,-.72+.15*k,14],fov:23.5,fn:22,ff:92}},
  B(t){const s=6+t*.95,u=t*1.62,z=29.5-u,x=.6+u*.10;root.position.set(x,Math.max(gy(x,z),YB-.12),z);root.rotation.y=Math.PI/2-.05;root.scale.setScalar(SC);pose(s);const h=hand(t,.006),k=sm(0,3.6,t);CAM={p:[x+.62-.62*k+h[0],-2.44+.20*k+h[1],z+2.35+.55*k],l:[x+.22-.10*k,-1.86+.16*k,z-6],fov:33,fn:20,ff:90}}};
-window.film=(shot,t)=>{SHOT[shot](t);for(const m of mists)m.material.uniforms.t.value=(shot==='B'?40+t:t)*m.userData.sp;S.r.shadowMap.needsUpdate=true;S.dirty=true;G.T=100+t+(shot==='B'?6:0)-.04;G.api.step(.04);if(Mt.uGlow.value){Mt.uGlow.value=0;G.api.step(.00001)}};
+window.film=(shot,t)=>{if(F.inside)F.inside(0);if(shot<='B')sunAt(DAWN);SHOT[shot](t);for(const m of mists)m.material.uniforms.t.value=(shot==='B'?40+t:t)*m.userData.sp;S.r.shadowMap.needsUpdate=true;S.dirty=true;G.T=100+t+(shot==='B'?6:0)-.04;G.api.step(.04);if(Mt.uGlow.value){Mt.uGlow.value=0;G.api.step(.00001)}};
 // the game lights every room with its own note; in the film the walls stay still
 Object.defineProperty(Mt.uGlow,'value',{get:()=>0,set:()=>{}});
 window.look=(p,l,f)=>{CAM={p,l,fov:f};S.r.shadowMap.needsUpdate=true;G.api.step(.0001)};
+window.F={geom,loft,mesh,grp,cloth,rng,lerp,cl,sm,mat,gy,YB,SC,root,pose,mists,hand,SHOT,TAU,setCam:c=>{CAM=c},cam:()=>CAM,sunAt};
 })();

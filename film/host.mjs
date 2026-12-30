@@ -5,7 +5,7 @@ export async function open(w=1920,h=1080,port=8130,extra=''){
  const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
  const p=await b.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>['error','log'].includes(m.type())&&console.log('·',m.text().slice(0,300)));
  await p.goto(`http://127.0.0.1:${port}/?world=middle&step&mute&dpr=1&seed=7${extra}`);await p.waitForFunction(()=>window.G&&G.ready,null,{timeout:120000});
- await p.addScriptTag({url:'/film/scene.js'});
+ await p.addScriptTag({url:'/film/scene.js'});for(const f of ['people.js','room.js','today.js','future.js'])await p.addScriptTag({url:'/film/'+f}).catch(()=>{});
  await p.addStyleTag({content:'#ui,#dusk{display:none!important}'});
  return {p,close:async()=>{await b.close();s.close()}};
 }

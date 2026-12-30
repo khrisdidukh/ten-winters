@@ -1,0 +1,3 @@
+import {open} from './host.mjs';import {execSync} from 'node:child_process';const [,,out,w,...L]=process.argv;const W=+w,H=Math.round(W*804/1920);const {p,close}=await open(W,H,8100+Math.floor(Math.random()*20));let i=0,fs=[];
+for(const q of L){const [s,t]=q.split(':');const T=Date.now();await p.evaluate(([s,t])=>film(s,+t),[s,t]);const f=`/tmp/sh_${out}_${i++}.png`;await p.screenshot({path:f});fs.push(f);console.log(q,Date.now()-T)}await close();
+const n=fs.length,c=n>3?2:1;execSync(`ffmpeg -v error -y ${fs.map(f=>'-i '+f).join(' ')} -filter_complex "concat=n=${n}:v=1:a=0,tile=${c}x${Math.ceil(n/c)}" -frames:v 1 ${out}.png`);

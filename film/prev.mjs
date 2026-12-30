@@ -1,0 +1,2 @@
+import {open} from './host.mjs';import {execSync} from 'node:child_process';const [,,port,step,...L]=process.argv;const {p,close}=await open(640,268,+port);
+for(const q of L){const [s,d]=q.split(':');let i=0;for(let t=0;t<+d;t+=+step){await p.evaluate(([s,t])=>film(s,t),[s,t]);await p.screenshot({path:`/tmp/pv_${s}_${String(i++).padStart(3,'0')}.png`})}execSync(`ffmpeg -v error -y -i /tmp/pv_${s}_%03d.png -vf "scale=480:-1,tile=5x${Math.ceil(i/5)}" -frames:v 1 pv/${s}.png; rm /tmp/pv_${s}_*`)}await close();
