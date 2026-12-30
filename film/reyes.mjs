@@ -1,0 +1,4 @@
+import { chromium } from 'playwright-core';import {spawn} from 'node:child_process';import {renameSync} from 'node:fs';const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell'});const p=await b.newPage({viewport:{width:1920,height:804}});await p.goto('file:///home/claude/i-will-return/eyes.html');
+const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-c:v','mjpeg','-r','25','-i','-','-c:v','libx264','-crf','14','-preset','veryfast','-pix_fmt','yuv420p','eyes.tmp.mp4'],{stdio:['pipe','inherit','inherit']});
+for(let f=0;f<200;f++){await p.evaluate(t=>at(t),f/25);const buf=await p.screenshot({type:'jpeg',quality:93});if(!ff.stdin.write(buf))await new Promise(r=>ff.stdin.once('drain',r))}
+ff.stdin.end();await new Promise(r=>ff.on('close',r));renameSync('eyes.tmp.mp4','eyes.mp4');await b.close();console.log('eyes done')
