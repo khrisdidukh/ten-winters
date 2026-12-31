@@ -1,0 +1,27 @@
+1
+00:00:23,900 --> 00:00:26,900
+Thank you, home. I will return.
+
+2
+00:00:55,400 --> 00:00:57,900
+Thank you, home. I will return.
+
+3
+00:01:07,550 --> 00:01:10,400
+Thank you, home. I will return.
+
+4
+00:01:30,350 --> 00:01:32,300
+I want to go back.
+
+5
+00:01:32,950 --> 00:01:33,950
+Again?
+
+6
+00:01:34,100 --> 00:01:36,000
+You want to go there again?
+
+7
+00:01:37,450 --> 00:01:40,400
+Of course. I promised I would return.
